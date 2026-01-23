@@ -30,7 +30,7 @@ public class Main {
             String response = (urlPath.equals("/") ? OkResponse : NotFoundResponse);
             // Send the HTTP response
             OutputStream outputStream = clientSocket.getOutputStream();
-            outputStream.write(OkResponse.getBytes());
+            outputStream.write(response.getBytes());
             outputStream.flush();
             clientSocket.close();
         } catch (IOException e) {

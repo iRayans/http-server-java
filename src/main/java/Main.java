@@ -20,14 +20,23 @@ public class Main {
             byte[] buffer = new byte[1024];
             inputStream.read(buffer);
             String reqString = new String(buffer, StandardCharsets.US_ASCII);
+            System.out.println(reqString);
             String urlPath = reqString.split(" ")[1];
 
-            // Split by CRLF (\r\n) - HTTP line separator
-            String[] lines = reqString.split("\r\n");
 
             String OkResponse = "HTTP/1.1 200 OK\r\n\r\n";
             String NotFoundResponse = "HTTP/1.1 404 Not Found\r\n\r\n";
             String response = (urlPath.equals("/") ? OkResponse : NotFoundResponse);
+            String echo = getPathAfterEcho(reqString);
+
+            if(urlPath.equals("/")){
+                response = OkResponse;
+            } else if(urlPath.contains("/echo")){
+                response = OkResponse + "Content-Type: text/plain \r\nContent-Length: " + echo.length() + "\r\n" + echo;
+            } else{
+               response = NotFoundResponse;
+            }
+
             // Send the HTTP response
             OutputStream outputStream = clientSocket.getOutputStream();
             outputStream.write(response.getBytes());
@@ -37,4 +46,21 @@ public class Main {
             System.out.println("IOException: " + e.getMessage());
         }
     }
+
+        public static String getPathAfterEcho(String request) {
+        String[] lines = request.split("\\r?\\n"); // Handle both \n and \r\n
+        String requestLine = lines[0];
+        
+        String[] parts = requestLine.split(" ");
+        if (parts.length < 2) return null;
+        
+        String path = parts[1];
+        
+        if (path.startsWith("/echo/")) {
+            return path.substring(6); 
+        }
+        
+        return null; // Not an echo path
+    }
+
 }

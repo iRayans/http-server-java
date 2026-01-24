@@ -6,13 +6,7 @@ import java.net.Socket;
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 
-import model.HTTPRequest;
-
 public class Main {
-
-    private static final String OkResponse = "HTTP/1.1 200 OK\r\n";
-    private static final String NotFoundResponse = "HTTP/1.1 404 Not Found\r\n\r\n";
-
     public static void main(String[] args) {
         // You can use print statements as follows for debugging, they'll be visible
         // when running tests.
@@ -28,7 +22,24 @@ public class Main {
             String reqString = new String(buffer, StandardCharsets.US_ASCII);
             String urlPath = reqString.split(" ")[1];
 
-            String response = buildResponse(urlPath, reqString);
+            
+            String OkResponse = "HTTP/1.1 200 OK\r\n";
+            String NotFoundResponse = "HTTP/1.1 404 Not Found\r\n\r\n";
+            String response = "";
+            String echo = getPathAfterEcho(reqString);
+
+            if (urlPath.equals("/")) {
+                response = OkResponse + "\r\n";
+            } else if (urlPath.contains("/echo")) {
+                response = OkResponse +
+                        "Content-Type: text/plain\r\n" +
+                        "Content-Length: " + echo.length() + "\r\n" +
+                        "\r\n" + // ← Blank line before body
+                        echo;
+
+            } else {
+                response = NotFoundResponse;
+            }
 
             // Send the HTTP response
             OutputStream outputStream = clientSocket.getOutputStream();
@@ -40,29 +51,21 @@ public class Main {
         }
     }
 
-    public static String buildResponse(String urlPath, String reqString) {
-        String response = NotFoundResponse;
-        if (urlPath.equals("/")) {
-            response = OkResponse + "\r\n";
-        } else if (urlPath.startsWith("/echo/")) {
-            String echo = getPathAfterEcho(urlPath);
-            response = OkResponse +
-                    "Content-Type: text/plain\r\n" +
-                    "Content-Length: " + echo.length() + "\r\n" +
-                    "\r\n" + // ← Blank line before body
-                    echo;
-        } else {
-            response = NotFoundResponse;
-        }
-
-        return response;
-    }
-
     public static String getPathAfterEcho(String request) {
-        if (request.startsWith("/echo/")) {
-            return request.substring(6);
+        String[] lines = request.split("\\r?\\n");
+        String requestLine = lines[0];
+
+        String[] parts = requestLine.split(" ");
+        if (parts.length < 2)
+            return null;
+
+        String path = parts[1];
+
+        if (path.startsWith("/echo/")) {
+            return path.substring(6);
         }
+
         return null;
     }
 
-} 
+}

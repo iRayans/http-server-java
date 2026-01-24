@@ -45,7 +45,7 @@ public class Main {
         if (urlPath.equals("/")) {
             response = OkResponse + "\r\n";
         } else if (urlPath.startsWith("/echo/")) {
-            String echo = getPathAfterEcho(reqString);
+            String echo = getPathAfterEcho(urlPath);
             response = OkResponse +
                     "Content-Type: text/plain\r\n" +
                     "Content-Length: " + echo.length() + "\r\n" +
@@ -59,19 +59,9 @@ public class Main {
     }
 
     public static String getPathAfterEcho(String request) {
-        String[] lines = request.split("\\r?\\n");
-        String requestLine = lines[0];
-
-        String[] parts = requestLine.split(" ");
-        if (parts.length < 2)
-            return null;
-
-        String path = parts[1];
-
-        if (path.startsWith("/echo/")) {
-            return path.substring(6);
+        if (request.startsWith("/echo/")) {
+            return request.substring(6);
         }
-
         return null;
     }
 

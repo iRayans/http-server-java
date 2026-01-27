@@ -76,13 +76,30 @@ public class Main {
         return null;
     }
 
-    public static String getUserHeader(String request) {
-        String[] lines = request.split("\\r?\\n");
-        String requestLine = lines[3];
-        String agent = requestLine.split(":")[1].trim();
-
-        return agent;
+public static String getUserHeader(String request) {
+    String[] lines = request.split("\\r?\\n");
+    
+    // Start from line 1 (skip request line at index 0)
+    for (int i = 1; i < lines.length; i++) {
+        String line = lines[i];
+        
+        // Check if this line is the User-Agent header
+        if (line.startsWith("User-Agent:")) {
+            // Split by ":" and get the value part
+            String[] parts = line.split(":", 2);  // Limit to 2 parts
+            if (parts.length == 2) {
+                return parts[1].trim();  // Return the value (trimmed)
+            }
+        }
+        
+        // Stop when we hit the empty line (end of headers)
+        if (line.isEmpty()) {
+            break;
+        }
     }
+    
+    return "";  // Return empty string if User-Agent not found
+}
 
     public static void printRequest(String reqString) {
         System.out.println("############ Printing the request ############");

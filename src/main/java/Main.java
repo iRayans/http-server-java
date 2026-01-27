@@ -21,8 +21,9 @@ public class Main {
             inputStream.read(buffer);
             String reqString = new String(buffer, StandardCharsets.US_ASCII);
             String urlPath = reqString.split(" ")[1];
+            // printRequest(reqString);
+            getUserHeader(reqString);
 
-            
             String OkResponse = "HTTP/1.1 200 OK\r\n";
             String NotFoundResponse = "HTTP/1.1 404 Not Found\r\n\r\n";
             String response = "";
@@ -37,6 +38,13 @@ public class Main {
                         "\r\n" + // ← Blank line before body
                         echo;
 
+            } else if (urlPath.equals("/user-agent")) {
+                String agent = getUserHeader(reqString);
+                response = OkResponse +
+                        "Content-Type: text/plain\r\n" +
+                        "Content-Length: " + agent.length() + "\r\n" +
+                        "User-Agent: " + agent + "\r\n" +
+                        "\r\n"; // ← Blank line before body
             } else {
                 response = NotFoundResponse;
             }
@@ -66,6 +74,20 @@ public class Main {
         }
 
         return null;
+    }
+
+    public static String getUserHeader(String request) {
+        String[] lines = request.split("\\r?\\n");
+        String requestLine = lines[3];
+        String agent = requestLine.split(":")[1].trim();
+
+        return agent;
+    }
+
+    public static void printRequest(String reqString) {
+        System.out.println("############ Printing the request ############");
+        System.out.println(reqString);
+        System.out.println("############ End of the request ############");
     }
 
 }

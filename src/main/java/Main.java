@@ -43,8 +43,8 @@ public class Main {
                 response = OkResponse +
                         "Content-Type: text/plain\r\n" +
                         "Content-Length: " + agent.length() + "\r\n" +
-                        "User-Agent: " + agent + "\r\n" +
-                        "\r\n"; // ← Blank line before body
+                        "\r\n"+ // ← Blank line before body
+                        agent;
             } else {
                 response = NotFoundResponse;
             }

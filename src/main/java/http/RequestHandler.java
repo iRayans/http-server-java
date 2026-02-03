@@ -86,7 +86,7 @@ public class RequestHandler implements Runnable {
 
         // Route: /files
         if (path.startsWith("/files/")) {
-            String filename = request.getPath().split("/")[2].trim() + ".txt";
+            String filename = request.getPath().split("/")[2].trim();
 
             Path filePath = Path.of(baseDirectory, filename);
 

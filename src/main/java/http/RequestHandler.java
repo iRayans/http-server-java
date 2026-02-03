@@ -12,9 +12,10 @@ import java.nio.file.Path;
 
 public class RequestHandler implements Runnable {
     private final Socket clientSocket;
-
-    public RequestHandler(Socket clientSocket) {
+    private final String baseDirectory;
+    public RequestHandler(Socket clientSocket, String baseDirectory) {
         this.clientSocket = clientSocket;
+        this.baseDirectory = baseDirectory;
     }
 
     @Override
@@ -57,7 +58,6 @@ public class RequestHandler implements Runnable {
 
         // Read until blank line
         while ((line = reader.readLine()) != null && !line.isEmpty()) {
-            System.out.println("String### " + line);
             request.append(line).append("\r\n");
         }
 
@@ -86,9 +86,9 @@ public class RequestHandler implements Runnable {
 
         // Route: /files
         if (path.startsWith("/files/")) {
-            System.out.println("In files block");
             String filename = request.getPath().split("/")[2].trim() + ".txt";
-            Path filePath = Path.of("files/"+filename);
+
+            Path filePath = Path.of(baseDirectory, filename);
 
             if (Files.exists(filePath)) {
                 try {
@@ -97,7 +97,7 @@ public class RequestHandler implements Runnable {
                     return HttpResponse.ok().setBody(fileContent);
 
                 } catch (IOException e) {
-                    System.out.println(e);
+                    e.printStackTrace();
                 }
             }
         }

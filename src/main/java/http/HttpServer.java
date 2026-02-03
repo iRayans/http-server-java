@@ -6,9 +6,12 @@ import java.net.Socket;
 
 public class HttpServer {
     private final int port;
+    private final String baseDirectory;
 
-    public HttpServer(int port) {
+    public HttpServer(int port,String baseDirectory) {
         this.port = port;
+                this.baseDirectory = baseDirectory;
+
     }
 
     public void start() {
@@ -22,7 +25,7 @@ public class HttpServer {
                 System.out.println("Client connected");
 
                 // Handle in new thread
-                RequestHandler handler = new RequestHandler(clientSocket);
+                RequestHandler handler = new RequestHandler(clientSocket,baseDirectory);
                 new Thread(handler).start();
             }
 

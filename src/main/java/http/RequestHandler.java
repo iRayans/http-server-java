@@ -69,19 +69,19 @@ public class RequestHandler implements Runnable {
 
         // Route: /
         if (path.equals("/")) {
-            return HttpResponse.ok();
+            return HttpResponse.ok().addHeader("Content-Type", "text/plain");
         }
 
         // Route: /echo/*
         if (path.startsWith("/echo/")) {
             String echoText = path.substring(6); // Remove "/echo/"
-            return HttpResponse.ok().setBody(echoText);
+            return HttpResponse.ok().setBody(echoText).addHeader("Content-Type", "text/plain");
         }
 
         // Route: /user-agent
         if (path.equals("/user-agent")) {
             String userAgent = request.getHeader("User-Agent");
-            return HttpResponse.ok().setBody(userAgent != null ? userAgent : "");
+            return HttpResponse.ok().setBody(userAgent != null ? userAgent : "").addHeader("Content-Type", "text/plain");
         }
 
         // Route: /files

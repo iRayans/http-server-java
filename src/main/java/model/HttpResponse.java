@@ -28,7 +28,7 @@ public class HttpResponse {
     // Set body (auto-adds Content-Type and Content-Length)
     public HttpResponse setBody(String body) {
         this.body = body;
-        addHeader("Content-Type", "text/plain");
+
         addHeader("Content-Length", String.valueOf(body.length()));
         return this;
     }

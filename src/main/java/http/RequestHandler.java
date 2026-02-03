@@ -7,6 +7,8 @@ import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.OutputStream;
 import java.net.Socket;
+import java.nio.file.Files;
+import java.nio.file.Path;
 
 public class RequestHandler implements Runnable {
     private final Socket clientSocket;
@@ -48,8 +50,7 @@ public class RequestHandler implements Runnable {
 
     private String readRequest() throws IOException {
         BufferedReader reader = new BufferedReader(
-            new InputStreamReader(clientSocket.getInputStream())
-        );
+                new InputStreamReader(clientSocket.getInputStream()));
 
         StringBuilder request = new StringBuilder();
         String line;
@@ -73,7 +74,7 @@ public class RequestHandler implements Runnable {
 
         // Route: /echo/*
         if (path.startsWith("/echo/")) {
-            String echoText = path.substring(6);  // Remove "/echo/"
+            String echoText = path.substring(6); // Remove "/echo/"
             return HttpResponse.ok().setBody(echoText);
         }
 
@@ -83,7 +84,25 @@ public class RequestHandler implements Runnable {
             return HttpResponse.ok().setBody(userAgent != null ? userAgent : "");
         }
 
+        // Route: /files
+        if (path.startsWith("/files/")) {
+            System.out.println("In files block");
+            String filename = request.getPath().split("/")[2].trim() + ".txt";
+            Path filePath = Path.of("files/"+filename);
+
+            if (Files.exists(filePath)) {
+                try {
+                    String fileContent = Files.readString(filePath);
+
+                    return HttpResponse.ok().setBody(fileContent);
+
+                } catch (IOException e) {
+                    System.out.println(e);
+                }
+            }
+        }
         // Default: 404
         return HttpResponse.notFound();
     }
+
 }

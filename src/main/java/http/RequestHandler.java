@@ -87,14 +87,12 @@ public class RequestHandler implements Runnable {
         // Route: /files
         if (path.startsWith("/files/")) {
             String filename = request.getPath().split("/")[2].trim();
-
             Path filePath = Path.of(baseDirectory, filename);
 
             if (Files.exists(filePath)) {
                 try {
                     String fileContent = Files.readString(filePath);
-
-                    return HttpResponse.ok().setBody(fileContent);
+                    return HttpResponse.ok().setBody(fileContent).addHeader("Content-Type", "application/octet-stream");
 
                 } catch (IOException e) {
                     e.printStackTrace();

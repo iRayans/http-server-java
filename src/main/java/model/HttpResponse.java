@@ -20,7 +20,6 @@ public class HttpResponse {
         return new HttpResponse("HTTP/1.1 404 Not Found");
     }
 
-    // Add header
     public HttpResponse addHeader(String name, String value) {
         headers.append(name).append(": ").append(value).append("\r\n");
         return this;

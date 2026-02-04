@@ -17,7 +17,7 @@ public class HttpResponse {
     }
 
     public static HttpResponse created() {
-        return new HttpResponse("HTTP/1.1 201 created");
+        return new HttpResponse("HTTP/1.1 201 Created");
     }
 
     public static HttpResponse notFound() {

@@ -7,12 +7,15 @@ import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.OutputStream;
 import java.net.Socket;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.Paths;
 
 public class RequestHandler implements Runnable {
     private final Socket clientSocket;
     private final String baseDirectory;
+
     public RequestHandler(Socket clientSocket, String baseDirectory) {
         this.clientSocket = clientSocket;
         this.baseDirectory = baseDirectory;
@@ -61,6 +64,16 @@ public class RequestHandler implements Runnable {
             request.append(line).append("\r\n");
         }
 
+        request.append("\r\n");
+
+        if (reader.ready()) { // Check if there's more data
+            char[] buffer = new char[1024];
+            int charsRead = reader.read(buffer);
+            if (charsRead > 0) {
+                request.append(new String(buffer, 0, charsRead));
+            }
+        }
+
         return request.toString();
     }
 
@@ -81,7 +94,8 @@ public class RequestHandler implements Runnable {
         // Route: /user-agent
         if (path.equals("/user-agent")) {
             String userAgent = request.getHeader("User-Agent");
-            return HttpResponse.ok().setBody(userAgent != null ? userAgent : "").addHeader("Content-Type", "text/plain");
+            return HttpResponse.ok().setBody(userAgent != null ? userAgent : "").addHeader("Content-Type",
+                    "text/plain");
         }
 
         // Route: /files
@@ -89,7 +103,13 @@ public class RequestHandler implements Runnable {
             String filename = request.getPath().split("/")[2].trim();
             Path filePath = Path.of(baseDirectory, filename);
 
-            if (Files.exists(filePath)) {
+            if (request.getMethod().equalsIgnoreCase("post")) {
+                saveFiles(filename, request.getBody());
+                return HttpResponse.created();
+
+            }
+
+            if (Files.exists(filePath) && !request.getMethod().equalsIgnoreCase("post")) {
                 try {
                     String fileContent = Files.readString(filePath);
                     return HttpResponse.ok().setBody(fileContent).addHeader("Content-Type", "application/octet-stream");
@@ -101,6 +121,20 @@ public class RequestHandler implements Runnable {
         }
         // Default: 404
         return HttpResponse.notFound();
+    }
+
+    private void saveFiles(String filename, String content) {
+
+        Path file = Path.of(baseDirectory, filename);
+        System.out.println("base: " + baseDirectory);
+        try {
+
+            Files.write(file, content.getBytes(StandardCharsets.UTF_8));
+            System.out.println("Data written to " + file.toAbsolutePath());
+        } catch (IOException e) {
+            System.err.println("Error writing to file: " + e.getMessage());
+            e.printStackTrace();
+        }
     }
 
 }

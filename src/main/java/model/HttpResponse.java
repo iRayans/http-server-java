@@ -16,6 +16,10 @@ public class HttpResponse {
         return new HttpResponse("HTTP/1.1 200 OK");
     }
 
+    public static HttpResponse created() {
+        return new HttpResponse("HTTP/1.1 201 created");
+    }
+
     public static HttpResponse notFound() {
         return new HttpResponse("HTTP/1.1 404 Not Found");
     }
@@ -35,10 +39,10 @@ public class HttpResponse {
 
     // Convert to string to send
     public String build() {
-        return statusLine + "\r\n" + 
-               headers.toString() + 
-               "\r\n" + 
-               body;
+        return statusLine + "\r\n" +
+                headers.toString() +
+                "\r\n" +
+                body;
     }
 
     public byte[] toBytes() {

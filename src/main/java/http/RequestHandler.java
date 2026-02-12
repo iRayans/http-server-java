@@ -88,6 +88,11 @@ public class RequestHandler implements Runnable {
         // Route: /echo/*
         if (path.startsWith("/echo/")) {
             String echoText = path.substring(6); // Remove "/echo/"
+            String acceptEncoding = request.getHeader("Accept-Encoding");
+           if (acceptEncoding != null && acceptEncoding.equals("gzip")) {
+                return HttpResponse.ok().setBody(echoText).addHeader("Content-Type", "text/plain").addHeader("Accept-Encoding", acceptEncoding);
+
+            }
             return HttpResponse.ok().setBody(echoText).addHeader("Content-Type", "text/plain");
         }
 
@@ -126,7 +131,6 @@ public class RequestHandler implements Runnable {
     private void saveFiles(String filename, String content) {
 
         Path file = Path.of(baseDirectory, filename);
-        System.out.println("base: " + baseDirectory);
         try {
 
             Files.write(file, content.getBytes(StandardCharsets.UTF_8));

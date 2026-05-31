@@ -10,7 +10,6 @@ import java.net.Socket;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.Paths;
 
 public class RequestHandler implements Runnable {
     private final Socket clientSocket;
@@ -89,8 +88,8 @@ public class RequestHandler implements Runnable {
         if (path.startsWith("/echo/")) {
             String echoText = path.substring(6); // Remove "/echo/"
             String acceptEncoding = request.getHeader("Accept-Encoding");
-           if (acceptEncoding != null && acceptEncoding.equals("gzip")) {
-                return HttpResponse.ok().setBody(echoText).addHeader("Content-Type", "text/plain").addHeader("Content-Encoding", acceptEncoding);
+           if ((acceptEncoding != null && acceptEncoding.equals("gzip")) || acceptEncoding.contains("gzip") ) {
+                return HttpResponse.ok().setBody(echoText).addHeader("Content-Type", "text/plain").addHeader("Content-Encoding", "gzip");
 
             }
             return HttpResponse.ok().setBody(echoText).addHeader("Content-Type", "text/plain");

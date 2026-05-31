@@ -3,6 +3,7 @@ package http;
 import model.HttpRequest;
 import model.HttpResponse;
 import java.io.BufferedReader;
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.OutputStream;
@@ -10,6 +11,7 @@ import java.net.Socket;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.zip.GZIPOutputStream;
 
 public class RequestHandler implements Runnable {
     private final Socket clientSocket;
@@ -87,9 +89,15 @@ public class RequestHandler implements Runnable {
         // Route: /echo/*
         if (path.startsWith("/echo/")) {
             String echoText = path.substring(6); // Remove "/echo/"
+            byte[] binaryForm = null;
             String acceptEncoding = request.getHeader("Accept-Encoding");
            if (acceptEncoding != null && acceptEncoding.contains("gzip") ) {
-                return HttpResponse.ok().setBody(echoText).addHeader("Content-Type", "text/plain").addHeader("Content-Encoding", "gzip");
+            try {
+                binaryForm = compress(echoText);
+            } catch (IOException e) {
+                e.printStackTrace();
+            }
+                return HttpResponse.ok().setBody(binaryForm).addHeader("Content-Type", "text/plain").addHeader("Content-Encoding", "gzip");
 
             }
             return HttpResponse.ok().setBody(echoText).addHeader("Content-Type", "text/plain");
@@ -139,5 +147,22 @@ public class RequestHandler implements Runnable {
             e.printStackTrace();
         }
     }
+
+        private static byte[] compress(String sourceText) throws IOException {
+        if (sourceText == null || sourceText.isEmpty()) {
+            return new byte[0];
+        }
+        
+        // Target stream to hold the compressed byte data
+        try (ByteArrayOutputStream obj = new ByteArrayOutputStream();
+             GZIPOutputStream gzip = new GZIPOutputStream(obj)) {
+            
+            // Write string bytes into the GZIP wrapper stream
+            gzip.write(sourceText.getBytes(StandardCharsets.UTF_8));
+            gzip.finish(); 
+            
+            return obj.toByteArray();
+        }
+    } 
 
 }

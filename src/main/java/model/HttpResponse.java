@@ -3,12 +3,11 @@ package model;
 public class HttpResponse {
     private String statusLine;
     private StringBuilder headers;
-    private String body;
+    private byte[] body;
 
     public HttpResponse(String statusLine) {
         this.statusLine = statusLine;
         this.headers = new StringBuilder();
-        this.body = "";
     }
 
     // Factory methods for common responses
@@ -31,9 +30,16 @@ public class HttpResponse {
 
     // Set body (auto-adds Content-Type and Content-Length)
     public HttpResponse setBody(String body) {
-        this.body = body;
+        this.body = body.getBytes();
 
         addHeader("Content-Length", String.valueOf(body.length()));
+        return this;
+    }
+
+        public HttpResponse setBody(byte[]  body) {
+        this.body = body;
+
+        addHeader("Content-Length", String.valueOf(body.length));
         return this;
     }
 

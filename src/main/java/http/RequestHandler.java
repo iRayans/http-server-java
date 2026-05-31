@@ -89,7 +89,7 @@ public class RequestHandler implements Runnable {
         // Route: /echo/*
         if (path.startsWith("/echo/")) {
             String echoText = path.substring(6); // Remove "/echo/"
-            byte[] binaryForm = null;
+            byte[] binaryForm = echoText.getBytes();
             String acceptEncoding = request.getHeader("Accept-Encoding");
            if (acceptEncoding != null && acceptEncoding.contains("gzip") ) {
             try {

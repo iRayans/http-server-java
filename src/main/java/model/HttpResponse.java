@@ -51,7 +51,15 @@ public class HttpResponse {
                 body;
     }
 
-    public byte[] toBytes() {
-        return build().getBytes();
+public byte[] toBytes() {
+    String head = statusLine + "\r\n" + headers.toString() + "\r\n";
+    byte[] headBytes = head.getBytes();
+    
+    byte[] result = new byte[headBytes.length + (body != null ? body.length : 0)];
+    System.arraycopy(headBytes, 0, result, 0, headBytes.length);
+    if (body != null) {
+        System.arraycopy(body, 0, result, headBytes.length, body.length);
     }
+    return result;
+}
 }

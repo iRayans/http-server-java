@@ -88,7 +88,7 @@ public class RequestHandler implements Runnable {
         if (path.startsWith("/echo/")) {
             String echoText = path.substring(6); // Remove "/echo/"
             String acceptEncoding = request.getHeader("Accept-Encoding");
-           if ((acceptEncoding != null && acceptEncoding.equals("gzip")) || acceptEncoding.contains("gzip") ) {
+           if (acceptEncoding != null && acceptEncoding.contains("gzip") ) {
                 return HttpResponse.ok().setBody(echoText).addHeader("Content-Type", "text/plain").addHeader("Content-Encoding", "gzip");
 
             }

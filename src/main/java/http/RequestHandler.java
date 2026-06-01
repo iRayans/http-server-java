@@ -16,10 +16,13 @@ import java.util.zip.GZIPOutputStream;
 public class RequestHandler implements Runnable {
     private final Socket clientSocket;
     private final String baseDirectory;
+    private BufferedReader reader;
 
-    public RequestHandler(Socket clientSocket, String baseDirectory) {
+    public RequestHandler(Socket clientSocket, String baseDirectory) throws IOException {
         this.clientSocket = clientSocket;
         this.baseDirectory = baseDirectory;
+        reader = new BufferedReader(
+                new InputStreamReader(clientSocket.getInputStream()));
     }
 
     @Override
@@ -42,7 +45,8 @@ public class RequestHandler implements Runnable {
         while (true) {
             // 1. Read request
             String rawRequest = readRequest();
-
+            if (rawRequest == null)
+                break;
             // 2. Parse request
             HttpRequest request = new HttpRequest(rawRequest);
 
@@ -59,14 +63,12 @@ public class RequestHandler implements Runnable {
                 response.addHeader("Connection", "close");
                 break;
             }
-
+            System.out.println("AM HERE!!!");
         }
 
     }
 
     private String readRequest() throws IOException {
-        BufferedReader reader = new BufferedReader(
-                new InputStreamReader(clientSocket.getInputStream()));
 
         StringBuilder request = new StringBuilder();
         String line;
@@ -75,7 +77,7 @@ public class RequestHandler implements Runnable {
         while ((line = reader.readLine()) != null && !line.isEmpty()) {
             request.append(line).append("\r\n");
         }
-
+        if (line == null) return null;
         request.append("\r\n");
 
         if (reader.ready()) { // Check if there's more data
@@ -98,7 +100,8 @@ public class RequestHandler implements Runnable {
 
         // Route: /
         if (path.equals("/")) {
-            return HttpResponse.ok().addHeader("Content-Type", "text/plain");
+            System.out.println("INSIDE '/'");
+            return HttpResponse.ok().addHeader("Content-Type", "text/plain").addHeader("Content-Length", "0");
         }
 
         // Route: /echo/*

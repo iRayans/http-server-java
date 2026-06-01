@@ -56,6 +56,7 @@ public class RequestHandler implements Runnable {
 
             String connectionHeader = request.getHeader("Connection");
             if (connectionHeader != null && connectionHeader.equals("close")) {
+                response.addHeader("Connection", "close");
                 break;
             }
 
@@ -91,9 +92,10 @@ public class RequestHandler implements Runnable {
     private HttpResponse buildResponse(HttpRequest request) {
         String path = request.getPath();
 
-        if (path == null){
+        if (path == null) {
             return HttpResponse.notFound();
         }
+
         // Route: /
         if (path.equals("/")) {
             return HttpResponse.ok().addHeader("Content-Type", "text/plain");
@@ -107,7 +109,7 @@ public class RequestHandler implements Runnable {
             if (acceptEncoding != null && acceptEncoding.contains("gzip")) {
                 try {
                     binaryForm = compress(echoText);
-                } catch (IOException e) { 
+                } catch (IOException e) {
                     e.printStackTrace();
                 }
                 return HttpResponse.ok().setBody(binaryForm).addHeader("Content-Type", "text/plain")

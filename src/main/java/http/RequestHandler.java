@@ -45,6 +45,8 @@ public class RequestHandler implements Runnable {
         while (true) {
             // 1. Read request
             String rawRequest = readRequest();
+            if (rawRequest == null)
+                break;
             // 2. Parse request
             HttpRequest request = new HttpRequest(rawRequest);
 
@@ -53,7 +55,6 @@ public class RequestHandler implements Runnable {
             String connectionHeader = request.getHeader("Connection");
             if (connectionHeader != null && connectionHeader.equals("close")) {
                 response.addHeader("Connection", "close");
-                break;
             }
 
             // 4. Send response

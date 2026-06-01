@@ -10,7 +10,7 @@ public class HttpServer {
 
     public HttpServer(int port,String baseDirectory) {
         this.port = port;
-                this.baseDirectory = baseDirectory;
+        this.baseDirectory = baseDirectory;
 
     }
 

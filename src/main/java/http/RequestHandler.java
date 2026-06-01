@@ -38,11 +38,14 @@ public class RequestHandler implements Runnable {
     }
 
     private void handle() throws IOException {
-        // 1. Read request
+
+        while (true) {
+                    // 1. Read request
         String rawRequest = readRequest();
 
         // 2. Parse request
         HttpRequest request = new HttpRequest(rawRequest);
+        System.out.println("PATH IS: " + request.getPath());
 
         // 3. Build response
         HttpResponse response = buildResponse(request);
@@ -51,6 +54,14 @@ public class RequestHandler implements Runnable {
         OutputStream out = clientSocket.getOutputStream();
         out.write(response.toBytes());
         out.flush();
+
+                String connectionHeader = request.getHeader("Connection");
+        if (connectionHeader != null && connectionHeader.equals("close")) {
+            break;
+        }
+
+        }
+
     }
 
     private String readRequest() throws IOException {
@@ -82,12 +93,12 @@ public class RequestHandler implements Runnable {
         String path = request.getPath();
 
         // Route: /
-        if (path.equals("/")) {
+        if (path != null && path.equals("/")) {
             return HttpResponse.ok().addHeader("Content-Type", "text/plain");
         }
 
         // Route: /echo/*
-        if (path.startsWith("/echo/")) {
+        if (path != null && path.startsWith("/echo/")) {
             String echoText = path.substring(6); // Remove "/echo/"
             byte[] binaryForm = echoText.getBytes();
             String acceptEncoding = request.getHeader("Accept-Encoding");
@@ -104,14 +115,14 @@ public class RequestHandler implements Runnable {
         }
 
         // Route: /user-agent
-        if (path.equals("/user-agent")) {
+        if (path != null && path.equals("/user-agent")) {
             String userAgent = request.getHeader("User-Agent");
             return HttpResponse.ok().setBody(userAgent != null ? userAgent : "").addHeader("Content-Type",
                     "text/plain");
         }
 
         // Route: /files
-        if (path.startsWith("/files/")) {
+        if (path != null && path.startsWith("/files/")) {
             String filename = request.getPath().split("/")[2].trim();
             Path filePath = Path.of(baseDirectory, filename);
 

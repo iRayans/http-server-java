@@ -107,7 +107,7 @@ public class RequestHandler implements Runnable {
             if (acceptEncoding != null && acceptEncoding.contains("gzip")) {
                 try {
                     binaryForm = compress(echoText);
-                } catch (IOException e) {
+                } catch (IOException e) { 
                     e.printStackTrace();
                 }
                 return HttpResponse.ok().setBody(binaryForm).addHeader("Content-Type", "text/plain")

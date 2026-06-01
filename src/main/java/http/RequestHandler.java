@@ -52,18 +52,21 @@ public class RequestHandler implements Runnable {
 
             // 3. Build response
             HttpResponse response = buildResponse(request);
+            String connectionHeader = request.getHeader("Connection");
+            if (connectionHeader != null && connectionHeader.equals("close")) {
+                response.addHeader("Connection", "close");
+                break;
+            }
 
             // 4. Send response
             OutputStream out = clientSocket.getOutputStream();
             out.write(response.toBytes());
             out.flush();
 
-            String connectionHeader = request.getHeader("Connection");
             if (connectionHeader != null && connectionHeader.equals("close")) {
                 response.addHeader("Connection", "close");
                 break;
             }
-            System.out.println("AM HERE!!!");
         }
 
     }
@@ -77,7 +80,8 @@ public class RequestHandler implements Runnable {
         while ((line = reader.readLine()) != null && !line.isEmpty()) {
             request.append(line).append("\r\n");
         }
-        if (line == null) return null;
+        if (line == null)
+            return null;
         request.append("\r\n");
 
         if (reader.ready()) { // Check if there's more data
@@ -100,7 +104,6 @@ public class RequestHandler implements Runnable {
 
         // Route: /
         if (path.equals("/")) {
-            System.out.println("INSIDE '/'");
             return HttpResponse.ok().addHeader("Content-Type", "text/plain").addHeader("Content-Length", "0");
         }
 

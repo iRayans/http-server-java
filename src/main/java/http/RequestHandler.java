@@ -40,25 +40,24 @@ public class RequestHandler implements Runnable {
     private void handle() throws IOException {
 
         while (true) {
-                    // 1. Read request
-        String rawRequest = readRequest();
+            // 1. Read request
+            String rawRequest = readRequest();
 
-        // 2. Parse request
-        HttpRequest request = new HttpRequest(rawRequest);
-        System.out.println("PATH IS: " + request.getPath());
+            // 2. Parse request
+            HttpRequest request = new HttpRequest(rawRequest);
 
-        // 3. Build response
-        HttpResponse response = buildResponse(request);
+            // 3. Build response
+            HttpResponse response = buildResponse(request);
 
-        // 4. Send response
-        OutputStream out = clientSocket.getOutputStream();
-        out.write(response.toBytes());
-        out.flush();
+            // 4. Send response
+            OutputStream out = clientSocket.getOutputStream();
+            out.write(response.toBytes());
+            out.flush();
 
-                String connectionHeader = request.getHeader("Connection");
-        if (connectionHeader != null && connectionHeader.equals("close")) {
-            break;
-        }
+            String connectionHeader = request.getHeader("Connection");
+            if (connectionHeader != null && connectionHeader.equals("close")) {
+                break;
+            }
 
         }
 
@@ -92,37 +91,41 @@ public class RequestHandler implements Runnable {
     private HttpResponse buildResponse(HttpRequest request) {
         String path = request.getPath();
 
+        if (path == null){
+            return HttpResponse.notFound();
+        }
         // Route: /
-        if (path != null && path.equals("/")) {
+        if (path.equals("/")) {
             return HttpResponse.ok().addHeader("Content-Type", "text/plain");
         }
 
         // Route: /echo/*
-        if (path != null && path.startsWith("/echo/")) {
+        if (path.startsWith("/echo/")) {
             String echoText = path.substring(6); // Remove "/echo/"
             byte[] binaryForm = echoText.getBytes();
             String acceptEncoding = request.getHeader("Accept-Encoding");
-           if (acceptEncoding != null && acceptEncoding.contains("gzip") ) {
-            try {
-                binaryForm = compress(echoText);
-            } catch (IOException e) {
-                e.printStackTrace();
-            }
-                return HttpResponse.ok().setBody(binaryForm).addHeader("Content-Type", "text/plain").addHeader("Content-Encoding", "gzip");
+            if (acceptEncoding != null && acceptEncoding.contains("gzip")) {
+                try {
+                    binaryForm = compress(echoText);
+                } catch (IOException e) {
+                    e.printStackTrace();
+                }
+                return HttpResponse.ok().setBody(binaryForm).addHeader("Content-Type", "text/plain")
+                        .addHeader("Content-Encoding", "gzip");
 
             }
             return HttpResponse.ok().setBody(echoText).addHeader("Content-Type", "text/plain");
         }
 
         // Route: /user-agent
-        if (path != null && path.equals("/user-agent")) {
+        if (path.equals("/user-agent")) {
             String userAgent = request.getHeader("User-Agent");
             return HttpResponse.ok().setBody(userAgent != null ? userAgent : "").addHeader("Content-Type",
                     "text/plain");
         }
 
         // Route: /files
-        if (path != null && path.startsWith("/files/")) {
+        if (path.startsWith("/files/")) {
             String filename = request.getPath().split("/")[2].trim();
             Path filePath = Path.of(baseDirectory, filename);
 
@@ -159,21 +162,21 @@ public class RequestHandler implements Runnable {
         }
     }
 
-        private static byte[] compress(String sourceText) throws IOException {
+    private static byte[] compress(String sourceText) throws IOException {
         if (sourceText == null || sourceText.isEmpty()) {
             return new byte[0];
         }
-        
+
         // Target stream to hold the compressed byte data
         try (ByteArrayOutputStream obj = new ByteArrayOutputStream();
-             GZIPOutputStream gzip = new GZIPOutputStream(obj)) {
-            
+                GZIPOutputStream gzip = new GZIPOutputStream(obj)) {
+
             // Write string bytes into the GZIP wrapper stream
             gzip.write(sourceText.getBytes(StandardCharsets.UTF_8));
-            gzip.finish(); 
-            
+            gzip.finish();
+
             return obj.toByteArray();
         }
-    } 
+    }
 
 }

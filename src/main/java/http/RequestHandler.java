@@ -45,8 +45,6 @@ public class RequestHandler implements Runnable {
         while (true) {
             // 1. Read request
             String rawRequest = readRequest();
-            if (rawRequest == null)
-                break;
             // 2. Parse request
             HttpRequest request = new HttpRequest(rawRequest);
 
